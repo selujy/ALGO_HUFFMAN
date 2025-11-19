@@ -113,7 +113,7 @@ int main(int argc, char *argv[]) {
         printf("res %d\n",codec[i].lg);
     }
 
-    // /* Encodage */
+     /* Encodage */
     // fichier = fopen(argv[1], "r");
     // fichier_encode = fopen(argv[2], "w");
 
