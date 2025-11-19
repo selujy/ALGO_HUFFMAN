@@ -6,4 +6,6 @@ struct code_char {
     int code[256]; /* ne contient que des 0 ou des 1 */
 };
 
+typedef struct code_char cod;
+
 #endif
