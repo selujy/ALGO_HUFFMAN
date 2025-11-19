@@ -12,27 +12,30 @@ typedef struct {
 
 struct code_char HuffmanCode[256];
 
-void ConstruireTableOcc(FILE *fichier, TableOcc_t *TableOcc) {
+void initTabOcc(TableOcc_t *T){
+    int i;
+    for (i = 0; i < 256; i++){
+        T->tab[i]=0;
+    }
+}
 
+
+void ConstruireTableOcc(FILE *f, TableOcc_t *TableOcc) {
+    int i;
     int c;
-
-    /* A COMPLETER ... */
-    printf("Programme non realise (ConstruireTableOcc)\n");
-
-    c = fgetc(fichier);
-    while (c != EOF) {
-        /* A COMPLETER ... */
-        c = fgetc(fichier);
+    initTabOcc(TableOcc);
+    while (!feof(f)) {
+        c = fgetc(f);
+        TableOcc->tab[c]++;
     };
 
-
-    int i;
     for (i = 0; i < 256; i++) {
         if (TableOcc->tab[i] != 0)
             printf("Occurences du caractere %c (code %d) : %d\n", i, i,
                    TableOcc->tab[i]);
     }
 }
+
 
 fap InitHuffman(TableOcc_t *TableOcc) {
     fap file = creer_fap_vide();
