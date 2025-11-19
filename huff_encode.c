@@ -24,7 +24,8 @@ void ConstruireTableOcc(FILE *f, TableOcc_t *TableOcc) {
     int i;
     int c;
     initTabOcc(TableOcc);
-    while (!feof(f)) {
+    c = fgetc;
+    while (c != EOF) {
         c = fgetc(f);
         TableOcc->tab[c]++;
     };
