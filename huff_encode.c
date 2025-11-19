@@ -1,10 +1,10 @@
-
 #include "arbrebin.h"
 #include "bfile.h"
 #include "fap.h"
 #include "huffman_code.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 typedef struct {
     int tab[256];
@@ -13,19 +13,17 @@ typedef struct {
 struct code_char HuffmanCode[256];
 
 void initTabOcc(TableOcc_t *T){
-    
     int i;
     for (i = 0; i < 256; i++){
         T->tab[i]=0;
     }
 }
 
-
 void ConstruireTableOcc(FILE *f, TableOcc_t *TableOcc) {
     int i;
     int c;
     initTabOcc(TableOcc);
-    c = fgetc(c);
+    c = fgetc(f);
     while (c != EOF) {
         TableOcc->tab[c]++;
         c = fgetc(f);
@@ -38,6 +36,14 @@ void ConstruireTableOcc(FILE *f, TableOcc_t *TableOcc) {
     }
 }
 
+int nbChar(TableOcc_t T){
+    int nb = 0;
+    int i;
+     for (i = 0; i < 256; i++) {
+        if (T.tab[i] != 0) nb++;
+    }
+    return nb;
+}
 
 fap InitHuffman(TableOcc_t *TableOcc) {
     fap file = creer_fap_vide();
@@ -53,7 +59,6 @@ fap InitHuffman(TableOcc_t *TableOcc) {
 
 Arbre ConstruireArbre(fap file) {
     printf("Programme (ConstruireArbre)\n");
-    //int stop = 0;
     
     while(1) {
 
@@ -65,17 +70,17 @@ Arbre ConstruireArbre(fap file) {
             return g;
         }
         file = extraire(file, &d, &p2);
-        //if(est_fap_vide(file)){
-        //    stop = 1;
-        //}
         file = inserer(file,NouveauNoeud(g, 0, d),p1+p2);
     }
 }
 
+cod *init_codeHuff(){
+    cod *code = calloc(1,256*sizeof(cod));
+    return code;
+}
 
-void ConstruireCode(Arbre huff) {
-    /* A COMPLETER */
-    printf("Programme non realise (ConstruireCode)\n");
+char ConstruireCode(Arbre huff,cod *codec){
+    return 'a';
 }
 
 void Encoder(FILE *fic_in, FILE *fic_out, Arbre ArbreHuffman) {
@@ -87,7 +92,7 @@ int main(int argc, char *argv[]) {
 
     TableOcc_t TableOcc;
     FILE *fichier;
-    FILE *fichier_encode;
+    // FILE *fichier_encode;
 
     fichier = fopen(argv[1], "r");
     /* Construire la table d'occurences */
@@ -99,20 +104,25 @@ int main(int argc, char *argv[]) {
 
     /* Construire l'arbre d'Huffman */
     Arbre ArbreHuffman = ConstruireArbre(file);
-
-        AfficherArbre(ArbreHuffman);
+    AfficherArbre(ArbreHuffman);
 
     /* Construire la table de codage */
-    ConstruireCode(ArbreHuffman);
+    cod *codec = init_codeHuff();
+    ConstruireCode(ArbreHuffman,codec);
+    for(int i =256;i<256;i++){
+        printf("res %d\n",codec[i].lg);
+    }
 
-    /* Encodage */
-    fichier = fopen(argv[1], "r");
-    fichier_encode = fopen(argv[2], "w");
+    // /* Encodage */
+    // fichier = fopen(argv[1], "r");
+    // fichier_encode = fopen(argv[2], "w");
 
-    Encoder(fichier, fichier_encode, ArbreHuffman);
+    // Encoder(fichier, fichier_encode, ArbreHuffman);
 
-    fclose(fichier_encode);
-    fclose(fichier);
+    // fclose(fichier_encode);
+    // fclose(fichier);
 
     return 0;
 }
+
+000001000000010000010000000100000100000000010100000100000100000000000001010000
