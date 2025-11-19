@@ -19,10 +19,8 @@ fap fapvide();
 
 int estVide(fap f);
 
-void addElem(float elem,int prio);
+void addElem(fap *f,float elem,int prio);
 
 cell extraire(fap f);
-
-void inserer(fap *f,cell c);
 
 #endif
