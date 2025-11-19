@@ -17,12 +17,12 @@ typedef struct fileprio {
 
 fap fapvide();
 
+int estVide(fap f);
+
 void addElem(float elem,int prio);
 
-void supprElem();
+cell extraire(fap f);
 
-void extraire();
-
-void inserer();
+void inserer(fap *f,cell c);
 
 #endif
