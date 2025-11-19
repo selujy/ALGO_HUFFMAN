@@ -1,26 +1,62 @@
-#ifndef _FAP_H_
-#define _FAP_H_
+#ifndef __FAP_H__
+#define __FAP_H__
 
-#define NMAX 100
+#include "arbrebin.h"
 
-typedef struct cellule{
-    float e; // elem e
-    int p; // priorit√© de l'elem e
-} cell;
+struct maillon;
 
-typedef struct fileprio {
-    // cell *tab;
-    cell tab[NMAX];
-    int nb_e; // nb d'elem present dans la fap < NMAX
-} fap;
+typedef struct maillon *fap;
 
+struct maillon {
+    Arbre element;
+    int priorite;
+    fap prochain;
+};
 
-fap fapvide();
+/*
+   creer_fap_vide
+   description : construit une fap vide
+   parametres : aucun
+   valeur de retour : une fap vide
+   effets de bord : aucun
+*/
+fap creer_fap_vide();
 
-int estVide(fap f);
+/*
+   inserer
+   description : insere un element etant donne sa priorite.
+   parametres : une fap, un element et sa priorite
+   valeur de retour : la fap une fois l'element insere
+   effets de bord : alloue de la memoire
+*/
+fap inserer(fap f, Arbre element, int priorite);
 
-void addElem(fap *f,float elem,int prio);
+/*
+   extraire
+   description : extrait un element prioritaire de la fap.
+   parametres : une fap et les adresses d'un element et d'une priorite
+   valeur de retour : la fap modifiÈe
+   effets de bord : libere de la memoire change les valeurs pointÈes par les
+                    adresses passÈes en paramËtre
+*/
+fap extraire(fap f, Arbre *element, int *priorite);
 
-cell extraire(fap f);
+/*
+   est_fap_vide
+   description : retourne vrai si la fap est vide.
+   parametres : une fap
+   valeur de retour : un booleen
+   effets de bord : aucun
+*/
+int est_fap_vide(fap f);
+
+/*
+   detruire_fap
+   description : detruit une fap en liberant toute sa memoire
+   parametres : une fap
+   valeur de retour : aucune
+   effets de bord : libere de la memoire
+*/
+void detruire_fap(fap f);
 
 #endif
