@@ -13,6 +13,7 @@ typedef struct {
 struct code_char HuffmanCode[256];
 
 void initTabOcc(TableOcc_t *T){
+    
     int i;
     for (i = 0; i < 256; i++){
         T->tab[i]=0;
@@ -44,28 +45,31 @@ fap InitHuffman(TableOcc_t *TableOcc) {
         if (TableOcc->tab[i] != 0) {
             Arbre e = ArbreVide();
             Arbre elt = NouveauNoeud(e, (unsigned char)i, e);
-            inserer(file, elt, TableOcc->tab[i]);
+            file = inserer(file, elt, TableOcc->tab[i]);
         }
     }
     return file;
 }
 
 Arbre ConstruireArbre(fap file) {
-    int stop = 0;
-    while(!stop) {
+    printf("Programme (ConstruireArbre)\n");
+    //int stop = 0;
+    
+    while(1) {
+
         Arbre g,d;
         int p1,p2;
         file = extraire(file, &g, &p1);
-        file = extraire(file, &d, &p2);
+
         if(est_fap_vide(file)){
-            stop = 1;
+            return g;
         }
+        file = extraire(file, &d, &p2);
+        //if(est_fap_vide(file)){
+        //    stop = 1;
+        //}
         file = inserer(file,NouveauNoeud(g, 0, d),p1+p2);
     }
-    Arbre res;
-    int p;
-    file = extraire(file,&res,&p);
-    return res;
 }
 
 
