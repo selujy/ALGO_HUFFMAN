@@ -11,6 +11,8 @@ typedef struct {
 } TableOcc_t;
 
 struct code_char HuffmanCode[256];
+int tmp[256] = {0};
+int len = 0;
 
 void initTabOcc(TableOcc_t *T){
     int i;
@@ -74,13 +76,26 @@ Arbre ConstruireArbre(fap file) {
     }
 }
 
-cod *init_codeHuff(){
-    cod *code = calloc(1,256*sizeof(cod));
-    return code;
-}
-
-char ConstruireCode(Arbre huff,cod *codec){
-    return 'a';
+void ConstruireCode(Arbre huff){
+    if(!huff->fd && !huff->fg){
+        HuffmanCode[huff->etiq].lg = len+1;
+        for(int i=0;i<=len;i++){
+            HuffmanCode[huff->etiq].code[i] = tmp[i];
+        }
+        return;
+    }
+    len++;
+    if(huff->fg){
+        printf("g");
+        tmp[len-1] = 1;
+        ConstruireCode(huff->fg);
+        len--;
+    }
+    if(huff->fd){
+        printf("d");
+        tmp[len-1] = 0;
+        ConstruireCode(huff->fd);
+    }
 }
 
 void Encoder(FILE *fic_in, FILE *fic_out, Arbre ArbreHuffman) {
