@@ -10,7 +10,7 @@ typedef struct {
     int tab[256];
 } TableOcc_t;
 
-struct code_char HuffmanCode[256];
+cod HuffmanCode[256];
 int tmp[256] = {0};
 int len = 0;
 
@@ -60,7 +60,6 @@ fap InitHuffman(TableOcc_t *TableOcc) {
 }
 
 Arbre ConstruireArbre(fap file) {
-    printf("Programme (ConstruireArbre)\n");
     
     while(1) {
 
@@ -76,38 +75,52 @@ Arbre ConstruireArbre(fap file) {
     }
 }
 
+//OK sur un petit exemple
 void ConstruireCode(Arbre huff){
     if(!huff->fd && !huff->fg){
-        HuffmanCode[huff->etiq].lg = len+1;
-        for(int i=0;i<=len;i++){
+        HuffmanCode[huff->etiq].lg = len;
+        for(int i=0;i<len;i++){
             HuffmanCode[huff->etiq].code[i] = tmp[i];
         }
         return;
     }
-    len++;
     if(huff->fg){
-        printf("g");
-        tmp[len-1] = 1;
+        tmp[len] = '1';
+        len++;
         ConstruireCode(huff->fg);
         len--;
     }
     if(huff->fd){
-        printf("d");
-        tmp[len-1] = 0;
+        tmp[len] = '0';
+        len++;
         ConstruireCode(huff->fd);
+        len--;
     }
 }
 
 void Encoder(FILE *fic_in, FILE *fic_out, Arbre ArbreHuffman) {
-    /* A COMPLETER */
-    printf("Programme non realise (Encoder)\n");
+    int len;
+    EcrireArbre(fic_out,ArbreHuffman);
+    BFILE *bf_out = bstart(fic_out,"w");
+    int c = fgetc(fic_in);
+    while(c != EOF){
+        // printf("%c %d\n",c,c);
+        len = HuffmanCode[c].lg;
+        for(int i=0;i<len;i++){
+            bitwrite(bf_out,HuffmanCode[c].code[i]);
+            // fputc(HuffmanCode[(int) c].code[i],fic_out);
+            // printf("%c\n",HuffmanCode[(int) c].code[i]);
+        }
+        c=fgetc(fic_in);
+    }
+    bstop(bf_out);
 }
 
 int main(int argc, char *argv[]) {
 
     TableOcc_t TableOcc;
     FILE *fichier;
-    // FILE *fichier_encode;
+    FILE *fichier_encode;
 
     fichier = fopen(argv[1], "r");
     /* Construire la table d'occurences */
@@ -122,20 +135,25 @@ int main(int argc, char *argv[]) {
     AfficherArbre(ArbreHuffman);
 
     /* Construire la table de codage */
-    cod *codec = init_codeHuff();
-    ConstruireCode(ArbreHuffman,codec);
-    for(int i =256;i<256;i++){
-        printf("res %d\n",codec[i].lg);
-    }
+    ConstruireCode(ArbreHuffman);
+    // for(int i=0;i<256;i++){
+    //     if(HuffmanCode[i].lg){
+    //         printf("%d :\n",i);
+    //         for(int j=0;j<HuffmanCode[i].lg;j++){
+    //             printf("%d",HuffmanCode[i].code[j]);
+    //         }
+    //         printf("\n");
+    //     }
+    // }
 
-     /* Encodage */
-    // fichier = fopen(argv[1], "r");
-    // fichier_encode = fopen(argv[2], "w");
+    /* Encodage */
+    fichier = fopen(argv[1], "r");
+    fichier_encode = fopen(argv[2], "w");
 
-    // Encoder(fichier, fichier_encode, ArbreHuffman);
+    Encoder(fichier, fichier_encode, ArbreHuffman);
 
-    // fclose(fichier_encode);
-    // fclose(fichier);
+    fclose(fichier_encode);
+    fclose(fichier);
 
     return 0;
 }
