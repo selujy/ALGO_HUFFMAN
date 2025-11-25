@@ -15,12 +15,12 @@ void Decoder(FILE *fichier_encode, FILE *fichier_decode, Arbre ArbreHuffman) {
         Arbre a = ArbreHuffman;
         while(!(EstVide(FilsGauche(a)) && EstVide(FilsDroit(a)))){//tant qu'on a pas une feuille on passe pas au caractere suivant 
             if(bit){
-                a = FilsDroit(a);
-            }else{
                 a = FilsGauche(a);
+            }else{
+                a = FilsDroit(a);
             }
             bit = bitread(bf_encode);
-            if (bit == -1 && beof(bf_encode)){
+            if (bit == -1 && beof(bf_encode)){ // si fin ou autre erreur
                 break;
             }
         }
