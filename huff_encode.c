@@ -109,7 +109,7 @@ void Encoder(FILE *fic_in, FILE *fic_out, Arbre ArbreHuffman) {
     fseek(fic_in, 0, SEEK_END);
     uint32_t taille_originale = ftell(fic_in);  // longueur en octets
                                                 // permet de dire au decodeur combien de bit lire (car on peut avoir des 0 de padding a la fin (càd des 0 en plus pour faire un octet complet))
-    fseek(fic_in, pos, SEEK_SET);    // retour au debut pour ecrire a l'endroit, dans encode plutot que dans decode 
+    fseek(fic_in, pos, SEEK_SET);    // retour au debut du fichier pour lire les donnnees 
 
 
     fwrite(&taille_originale, sizeof(uint32_t), 1, fic_out);
