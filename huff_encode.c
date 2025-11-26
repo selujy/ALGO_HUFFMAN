@@ -85,13 +85,13 @@ void ConstruireCode(Arbre huff){
         return;
     }
     if(huff->fg){
-        tmp[len] = '1';
+        tmp[len] = 1;
         len++;
         ConstruireCode(huff->fg);
         len--;
     }
     if(huff->fd){
-        tmp[len] = '0';
+        tmp[len] = 0;
         len++;
         ConstruireCode(huff->fd);
         len--;
@@ -99,20 +99,41 @@ void ConstruireCode(Arbre huff){
 }
 
 void Encoder(FILE *fic_in, FILE *fic_out, Arbre ArbreHuffman) {
-    int len;
-    EcrireArbre(fic_out,ArbreHuffman);
-    BFILE *bf_out = bstart(fic_out,"w");
+    int code_len;
+
+    
+    EcrireArbre(fic_out, ArbreHuffman);
+
+   
+    long pos = ftell(fic_in); //pos actu
+    fseek(fic_in, 0, SEEK_END);
+    uint32_t taille_originale = ftell(fic_in);  // longueur en octets
+                                                // permet de dire au decodeur combien de bit lire (car on peut avoir des 0 de padding a la fin (càd des 0 en plus pour faire un octet complet))
+    fseek(fic_in, pos, SEEK_SET);    // retour au debut pour ecrire a l'endroit, dans encode plutot que dans decode 
+
+
+    fwrite(&taille_originale, sizeof(uint32_t), 1, fic_out);
+
+
+    BFILE *bf_out = bstart(fic_out, "w");
+    if (!bf_out) return;
+
     int c = fgetc(fic_in);
-    while(c != EOF){
-        // printf("%c %d\n",c,c);
-        len = HuffmanCode[c].lg;
-        for(int i=0;i<len;i++){
-            bitwrite(bf_out,HuffmanCode[c].code[i]);
-            // fputc(HuffmanCode[(int) c].code[i],fic_out);
-            // printf("%c\n",HuffmanCode[(int) c].code[i]);
+    while (c != EOF) {
+        code_len = HuffmanCode[c].lg;
+
+        // si on a un symbole unique dans le fichier, pas necessaire si on dit qu'on aura tjr ua moins 2 symbole
+        if (code_len == 0) {
+            bitwrite(bf_out, 0);
+        } else {
+            for (int i = 0; i < code_len; i++) {
+                bitwrite(bf_out, HuffmanCode[c].code[i]);
+            }
         }
-        c=fgetc(fic_in);
+
+        c = fgetc(fic_in);
     }
+
     bstop(bf_out);
 }
 
@@ -124,6 +145,10 @@ int main(int argc, char *argv[]) {
 
     fichier = fopen(argv[1], "r");
     /* Construire la table d'occurences */
+
+    for(int i=0;i<256;i++) HuffmanCode[i].lg = 0; // pour initialiser la table de code
+    len = 0;
+
     ConstruireTableOcc(fichier, &TableOcc);
     fclose(fichier);
 
